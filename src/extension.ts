@@ -52,14 +52,35 @@ export function detectTerminalModeEnv(): boolean {
  * Activates terminal mode by hiding all UI elements except the terminal
  * Executes a sequence of VS Code commands to manipulate UI visibility
  */
-export async function activateTerminalMode(): Promise<void> {
+export async function activateTerminalMode(_context: vscode.ExtensionContext): Promise<void> {
   try {
     console.log('Terminal mode: Activating terminal-only mode...');
 
     // Ensure terminal is visible - create one if none exists
     if (vscode.window.terminals.length === 0) {
       vscode.window.createTerminal();
+
+
     }
+
+    vscode.commands.executeCommand('workbench.action.closeSidebar');
+
+    // FIXME: only hide new window
+    // vscode.commands.executeCommand('workbench.action.toggleActivityBarVisibility');
+
+    // vscode.commands.executeCommand('workbench.action.toggleZenMode');
+
+    vscode.commands.executeCommand('workbench.action.toggleSidebarVisibility');
+    // vscode.window.showInformationMessage('Sidebar visibility toggled!');
+
+    // vscode.workspace.getConfiguration('workbench').update('activityBar.visible', false, vscode.ConfigurationTarget.Global);
+
+    // let disposable = vscode.commands.registerCommand('extension.toggleSidebar', () => {
+    // const isExplorerOpen = vscode.commands.executeCommand('workbench.view.explorer');
+    // vscode.commands.executeCommand('workbench.action.closeSidebar');
+    // });
+
+    // context.subscriptions.push(disposable);
 
     // Wait a bit for terminal to be created
     // await new Promise(resolve => setTimeout(resolve, 100));
@@ -68,13 +89,18 @@ export async function activateTerminalMode(): Promise<void> {
     await vscode.commands.executeCommand('workbench.action.terminal.moveToEditor');
 
     // Wait for the move operation to complete
-    await new Promise(resolve => setTimeout(resolve, 100));
+    // await new Promise(resolve => setTimeout(resolve, 100));
 
-    // Hide sidebar
-    await vscode.commands.executeCommand('workbench.action.closeSidebar');
+    // Hide sidebar (left side panel)
+    // await vscode.commands.executeCommand('workbench.action.closeSidebar');
+
+    // Also hide the activity bar (icon bar on the left)
+    // const config = vscode.workspace.getConfiguration();
+    // await config.update('workbench.activityBar.visible', false, vscode.ConfigurationTarget.Global);
+    // await config.update('workbench.sideBar.location', 'left', vscode.ConfigurationTarget.Global);
 
     // Close all other editors except the terminal editor
-    await vscode.commands.executeCommand('workbench.action.closeOtherEditors');
+    // await vscode.commands.executeCommand('workbench.action.closeOtherEditors');
 
     // Focus the terminal
     // await vscode.commands.executeCommand('terminal.focus');
@@ -116,14 +142,14 @@ export function activate(context: vscode.ExtensionContext) {
     console.log('Terminal mode: Auto-activating terminal mode');
     console.log('Performance tip: Launch with "code --terminal --disable-extensions" to boost performance');
     // Activate terminal mode automatically
-    activateTerminalMode();
+    activateTerminalMode(context);
   }
 
   // Register the terminal-mode command
   const terminalModeCommand = vscode.commands.registerCommand(
     'vscode-terminal-mode.terminalMode',
     async () => {
-      await activateTerminalMode();
+      await activateTerminalMode(context);
       // vscode.window.showInformationMessage('Terminal mode activated');
     }
   );
