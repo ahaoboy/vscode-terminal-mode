@@ -88,6 +88,7 @@ export function activate(context: vscode.ExtensionContext) {
   // Check if VS Code was launched with --terminal argument
   if (detectTerminalArgument()) {
     console.log('Terminal mode: Auto-activating due to --terminal argument');
+    console.log('Performance tip: Launch with "code --terminal --disable-extensions" to boost performance');
     // Activate terminal mode automatically
     activateTerminalMode();
   }

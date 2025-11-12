@@ -1,51 +1,77 @@
-# vscode-terminal-mode README
+# VS Code Terminal Mode
 
-This is the README for your extension "vscode-terminal-mode". After writing up a brief description, we recommend including the following sections.
+A VS Code extension that provides a focused terminal-only experience by hiding all UI elements except the integrated terminal.
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+- **Automatic Terminal Mode**: Launch VS Code with `--terminal` flag to automatically activate terminal-only mode
+- **Manual Activation**: Use the command palette to activate terminal mode anytime
+- **Clean UI**: Hides sidebar, activity bar, status bar, and other editors
+- **Terminal in Editor**: Moves terminal to the editor area for maximum space
 
-For example if there is an image subfolder under your extension project workspace:
+## Usage
 
-\!\[feature X\]\(images/feature-x.png\)
+### Automatic Activation
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+Launch VS Code with the `--terminal` flag:
+
+```bash
+code --terminal
+```
+
+### For Maximum Performance (Disable All Extensions)
+
+To boost performance by disabling other extensions while keeping only terminal mode:
+
+```bash
+code --terminal --disable-extensions --enable-proposed-api vscode-terminal-mode
+```
+
+Or create a shell alias for convenience:
+
+**Windows (PowerShell):**
+```powershell
+function terminal { code --terminal --disable-extensions }
+```
+
+**Linux/Mac (Bash/Zsh):**
+```bash
+alias terminal='code --terminal --disable-extensions'
+```
+
+Then simply run:
+```bash
+terminal
+```
+
+### Manual Activation
+
+1. Open Command Palette (`Ctrl+Shift+P` or `Cmd+Shift+P`)
+2. Type "Terminal Mode: Activate Terminal-Only Mode"
+3. Press Enter
 
 ## Requirements
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+- VS Code version 1.105.0 or higher
 
 ## Extension Settings
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+This extension does not add any VS Code settings.
 
 ## Known Issues
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+- Activity bar and status bar visibility settings are changed globally
+- Some UI elements may take a moment to hide/show
 
 ## Release Notes
 
-Users appreciate release notes as you update your extension.
+### 0.0.1
 
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
+Initial release:
+- Automatic terminal mode activation with `--terminal` flag
+- Manual command to activate terminal mode
+- Hides all UI elements except terminal
+- Moves terminal to editor area
 
 ---
 
