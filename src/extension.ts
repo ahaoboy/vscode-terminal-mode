@@ -7,22 +7,22 @@ import * as vscode from 'vscode';
  * @returns true if --terminal argument is present, false otherwise
  */
 export function detectTerminalArgument(): boolean {
-	try {
-		// Check process.argv for --terminal flag
-		const hasTerminalArg = process.argv.includes('--terminal');
+  try {
+    // Check process.argv for --terminal flag
+    const hasTerminalArg = process.argv.includes('--terminal');
 
-		// Log detection result for debugging
-		if (hasTerminalArg) {
-			console.log('Terminal mode: --terminal argument detected');
-		} else {
-			console.log('Terminal mode: --terminal argument not found');
-		}
+    // Log detection result for debugging
+    if (hasTerminalArg) {
+      console.log('Terminal mode: --terminal argument detected');
+    } else {
+      console.log('Terminal mode: --terminal argument not found');
+    }
 
-		return hasTerminalArg;
-	} catch (error) {
-		console.warn('Terminal mode: Unable to detect launch arguments', error);
-		return false;
-	}
+    return hasTerminalArg;
+  } catch (error) {
+    console.warn('Terminal mode: Unable to detect launch arguments', error);
+    return false;
+  }
 }
 
 /**
@@ -30,68 +30,79 @@ export function detectTerminalArgument(): boolean {
  * Executes a sequence of VS Code commands to manipulate UI visibility
  */
 export async function activateTerminalMode(): Promise<void> {
-	try {
-		console.log('Terminal mode: Activating terminal-only mode...');
+  try {
+    console.log('Terminal mode: Activating terminal-only mode...');
 
-		// Ensure terminal is visible - create one if none exists
-		if (vscode.window.terminals.length === 0) {
-			vscode.window.createTerminal();
-		}
+    // Ensure terminal is visible - create one if none exists
+    if (vscode.window.terminals.length === 0) {
+      vscode.window.createTerminal();
+    }
 
-		// Wait a bit for terminal to be created
-		// await new Promise(resolve => setTimeout(resolve, 100));
+    // Wait a bit for terminal to be created
+    // await new Promise(resolve => setTimeout(resolve, 100));
 
-		// Move terminal to new window (equivalent to Ctrl+Shift+Alt+`)
-		await vscode.commands.executeCommand('workbench.action.terminal.moveToEditor');
+    // Move terminal to new window (equivalent to Ctrl+Shift+Alt+`)
+    await vscode.commands.executeCommand('workbench.action.terminal.moveToEditor');
 
-		// Wait for the move operation to complete
-		await new Promise(resolve => setTimeout(resolve, 100));
+    // Wait for the move operation to complete
+    await new Promise(resolve => setTimeout(resolve, 100));
 
-		// Hide sidebar
-		await vscode.commands.executeCommand('workbench.action.closeSidebar');
+    // Hide sidebar
+    await vscode.commands.executeCommand('workbench.action.closeSidebar');
 
-		// Close all other editors except the terminal editor
-		await vscode.commands.executeCommand('workbench.action.closeOtherEditors');
+    // Close all other editors except the terminal editor
+    await vscode.commands.executeCommand('workbench.action.closeOtherEditors');
 
-		// Focus the terminal
-		// await vscode.commands.executeCommand('terminal.focus');
-		// await vscode.commands.executeCommand('workbench.focus');
+    // Focus the terminal
+    // await vscode.commands.executeCommand('terminal.focus');
+    // await vscode.commands.executeCommand('workbench.focus');
 
-		// Hide activity bar and status bar using workspace configuration
-		const config = vscode.workspace.getConfiguration();
-		await config.update('workbench.activityBar.visible', false, vscode.ConfigurationTarget.Global);
-		await config.update('workbench.statusBar.visible', false, vscode.ConfigurationTarget.Global);
+    // Hide activity bar and status bar using workspace configuration
+    // const config = vscode.workspace.getConfiguration();
+    // await config.update('workbench.activityBar.visible', false, vscode.ConfigurationTarget.Global);
+    // await config.update('workbench.statusBar.visible', false, vscode.ConfigurationTarget.Global);
 
-		console.log('Terminal mode activated successfully');
-	} catch (error) {
-		console.error('Failed to activate terminal mode:', error);
-		// Continue execution even if some commands fail
-	}
+    // for (let i = 0; i < 10; i++) {
+    // Wait a bit for UI updates to complete
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    // Focus back to the active editor (terminal editor)
+    await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup');
+
+    // vscode.window.showInformationMessage('focusActiveEditorGroup ' + i);
+    // }
+
+
+    console.log('Terminal mode activated successfully');
+  } catch (error) {
+    console.error('Failed to activate terminal mode:', error);
+    // Continue execution even if some commands fail
+  }
 }
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
-	console.log('Terminal mode extension is now active!');
+  console.log('Terminal mode extension is now active!');
 
-	// Check if VS Code was launched with --terminal argument
-	if (detectTerminalArgument()) {
-		console.log('Terminal mode: Auto-activating due to --terminal argument');
-		// Activate terminal mode automatically
-		activateTerminalMode();
-	}
+  // Check if VS Code was launched with --terminal argument
+  if (detectTerminalArgument()) {
+    console.log('Terminal mode: Auto-activating due to --terminal argument');
+    // Activate terminal mode automatically
+    activateTerminalMode();
+  }
 
-	// Register the terminal-mode command
-	const terminalModeCommand = vscode.commands.registerCommand(
-		'vscode-terminal-mode.terminalMode',
-		async () => {
-			await activateTerminalMode();
-			// vscode.window.showInformationMessage('Terminal mode activated');
-		}
-	);
+  // Register the terminal-mode command
+  const terminalModeCommand = vscode.commands.registerCommand(
+    'vscode-terminal-mode.terminalMode',
+    async () => {
+      await activateTerminalMode();
+      // vscode.window.showInformationMessage('Terminal mode activated');
+    }
+  );
 
-	context.subscriptions.push(terminalModeCommand);
+  context.subscriptions.push(terminalModeCommand);
 }
 
 // This method is called when your extension is deactivated
-export function deactivate() {}
+export function deactivate() { }
