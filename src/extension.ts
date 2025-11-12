@@ -26,6 +26,29 @@ export function detectTerminalArgument(): boolean {
 }
 
 /**
+ * Detects if VSCODE_TERMINAL_MODE environment variable is set
+ * @returns true if VSCODE_TERMINAL_MODE environment variable exists, false otherwise
+ */
+export function detectTerminalModeEnv(): boolean {
+  try {
+    // Check for VSCODE_TERMINAL_MODE environment variable
+    const hasEnvVar = !!process.env.VSCODE_TERMINAL_MODE;
+
+    // Log detection result for debugging
+    if (hasEnvVar) {
+      console.log('Terminal mode: VSCODE_TERMINAL_MODE environment variable detected');
+    } else {
+      console.log('Terminal mode: VSCODE_TERMINAL_MODE environment variable not found');
+    }
+
+    return hasEnvVar;
+  } catch (error) {
+    console.warn('Terminal mode: Unable to detect environment variable', error);
+    return false;
+  }
+}
+
+/**
  * Activates terminal mode by hiding all UI elements except the terminal
  * Executes a sequence of VS Code commands to manipulate UI visibility
  */
@@ -84,10 +107,13 @@ export async function activateTerminalMode(): Promise<void> {
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
   console.log('Terminal mode extension is now active!');
+  // vscode.window.showInformationMessage(process.argv.join(" "));
 
-  // Check if VS Code was launched with --terminal argument
-  if (detectTerminalArgument()) {
-    console.log('Terminal mode: Auto-activating due to --terminal argument');
+  // Check if VS Code was launched with --terminal argument or VSCODE_TERMINAL_MODE env var
+  const shouldActivate = detectTerminalArgument() || detectTerminalModeEnv();
+
+  if (shouldActivate) {
+    console.log('Terminal mode: Auto-activating terminal mode');
     console.log('Performance tip: Launch with "code --terminal --disable-extensions" to boost performance');
     // Activate terminal mode automatically
     activateTerminalMode();

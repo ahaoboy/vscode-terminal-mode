@@ -13,10 +13,83 @@ A VS Code extension that provides a focused terminal-only experience by hiding a
 
 ### Automatic Activation
 
+**Option 1: Using command-line flag**
+
 Launch VS Code with the `--terminal` flag:
 
 ```bash
 code --terminal
+```
+
+**Option 2: Using environment variable**
+
+Set the `VSCODE_TERMINAL_MODE` environment variable:
+
+**Windows (PowerShell):**
+```powershell
+$env:VSCODE_TERMINAL_MODE=1
+code
+```
+
+**Windows (CMD):**
+```cmd
+set VSCODE_TERMINAL_MODE=1
+code
+```
+
+**Linux/Mac:**
+```bash
+export VSCODE_TERMINAL_MODE=1
+code
+```
+
+Or launch directly:
+```bash
+VSCODE_TERMINAL_MODE=1 code
+```
+
+**Create convenient shell functions for temporary activation:**
+
+**Bash (~/.bashrc):**
+```bash
+# Function to launch VS Code in terminal mode
+terminal() {
+  VSCODE_TERMINAL_MODE=1 code "$@"
+}
+```
+
+**Zsh (~/.zshrc):**
+```bash
+# Function to launch VS Code in terminal mode
+terminal() {
+  VSCODE_TERMINAL_MODE=1 code "$@"
+}
+```
+
+**Fish (~/.config/fish/functions/terminal.fish):**
+```fish
+# Function to launch VS Code in terminal mode
+function terminal
+  env VSCODE_TERMINAL_MODE=1 code $argv
+end
+```
+
+After adding the function, reload your shell configuration:
+```bash
+# Bash
+source ~/.bashrc
+
+# Zsh
+source ~/.zshrc
+
+# Fish
+source ~/.config/fish/config.fish
+```
+
+Then simply run:
+```bash
+terminal
+terminal /path/to/project
 ```
 
 ### For Maximum Performance (Disable All Extensions)
