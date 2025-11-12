@@ -50,9 +50,34 @@ terminal
 2. Type "Terminal Mode: Activate Terminal-Only Mode"
 3. Press Enter
 
+## Installation
+
+### From Command Line
+
+1. **Package the extension:**
+   ```bash
+   pnpm install
+   pnpm run package
+   pnpm install -g @vscode/vsce
+   vsce package
+   ```
+
+2. **Install the .vsix file:**
+   ```bash
+   code --install-extension vscode-terminal-mode-0.0.1.vsix
+   ```
+
+### From VS Code
+
+1. Press `Ctrl+Shift+X` (or `Cmd+Shift+X` on Mac) to open Extensions view
+2. Click the `...` menu at the top
+3. Select "Install from VSIX..."
+4. Choose the `vscode-terminal-mode-0.0.1.vsix` file
+
 ## Requirements
 
 - VS Code version 1.105.0 or higher
+- Node.js and pnpm (for building from source)
 
 ## Extension Settings
 
