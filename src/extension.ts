@@ -2,24 +2,95 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 
+/**
+ * Detects if VS Code was launched with the --terminal argument
+ * @returns true if --terminal argument is present, false otherwise
+ */
+export function detectTerminalArgument(): boolean {
+	try {
+		// Check process.argv for --terminal flag
+		const hasTerminalArg = process.argv.includes('--terminal');
+
+		// Log detection result for debugging
+		if (hasTerminalArg) {
+			console.log('Terminal mode: --terminal argument detected');
+		} else {
+			console.log('Terminal mode: --terminal argument not found');
+		}
+
+		return hasTerminalArg;
+	} catch (error) {
+		console.warn('Terminal mode: Unable to detect launch arguments', error);
+		return false;
+	}
+}
+
+/**
+ * Activates terminal mode by hiding all UI elements except the terminal
+ * Executes a sequence of VS Code commands to manipulate UI visibility
+ */
+export async function activateTerminalMode(): Promise<void> {
+	try {
+		console.log('Terminal mode: Activating terminal-only mode...');
+
+		// Ensure terminal is visible - create one if none exists
+		if (vscode.window.terminals.length === 0) {
+			vscode.window.createTerminal();
+		}
+
+		// Wait a bit for terminal to be created
+		// await new Promise(resolve => setTimeout(resolve, 100));
+
+		// Move terminal to new window (equivalent to Ctrl+Shift+Alt+`)
+		await vscode.commands.executeCommand('workbench.action.terminal.moveToEditor');
+
+		// Wait for the move operation to complete
+		await new Promise(resolve => setTimeout(resolve, 100));
+
+		// Hide sidebar
+		await vscode.commands.executeCommand('workbench.action.closeSidebar');
+
+		// Close all other editors except the terminal editor
+		await vscode.commands.executeCommand('workbench.action.closeOtherEditors');
+
+		// Focus the terminal
+		// await vscode.commands.executeCommand('terminal.focus');
+		// await vscode.commands.executeCommand('workbench.focus');
+
+		// Hide activity bar and status bar using workspace configuration
+		const config = vscode.workspace.getConfiguration();
+		await config.update('workbench.activityBar.visible', false, vscode.ConfigurationTarget.Global);
+		await config.update('workbench.statusBar.visible', false, vscode.ConfigurationTarget.Global);
+
+		console.log('Terminal mode activated successfully');
+	} catch (error) {
+		console.error('Failed to activate terminal mode:', error);
+		// Continue execution even if some commands fail
+	}
+}
+
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
+	console.log('Terminal mode extension is now active!');
 
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "vscode-terminal-mode" is now active!');
+	// Check if VS Code was launched with --terminal argument
+	if (detectTerminalArgument()) {
+		console.log('Terminal mode: Auto-activating due to --terminal argument');
+		// Activate terminal mode automatically
+		activateTerminalMode();
+	}
 
-	// The command has been defined in the package.json file
-	// Now provide the implementation of the command with registerCommand
-	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('vscode-terminal-mode.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from vscode-terminal-mode!');
-	});
+	// Register the terminal-mode command
+	const terminalModeCommand = vscode.commands.registerCommand(
+		'vscode-terminal-mode.terminalMode',
+		async () => {
+			await activateTerminalMode();
+			// vscode.window.showInformationMessage('Terminal mode activated');
+		}
+	);
 
-	context.subscriptions.push(disposable);
+	context.subscriptions.push(terminalModeCommand);
 }
 
 // This method is called when your extension is deactivated
