@@ -6,12 +6,14 @@
   "engines": {
     "vscode": "^1.105.0"
   },
+  "license": "MIT",
   "categories": [
     "Other"
   ],
-
   "repository": "https://github.com/ahaoboy/vscode-terminal-mode.git",
-  "activationEvents": ["*"],
+  "activationEvents": [
+    "*"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
